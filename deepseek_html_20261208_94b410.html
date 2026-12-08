@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flight 1 Audio Lab (A1 Level) — To Be & Present Progressive</title>
+<style>
+  :root{
+    --navy:#0b1f3a; --navy2:#122a4d; --sky:#1ea7e8; --amber:#f5a623;
+    --green:#28c76f; --red:#ea5455; --purple:#8e6ef2;
+    --ink:#122036; --paper:#f4f8fc; --card:#ffffff; --muted:#6b7c93;
+    --radius:16px; --shadow:0 8px 24px rgba(11,31,58,0.12);
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);}
+  body{min-height:100vh;}
+  header.topbar{
+    background:linear-gradient(135deg,var(--navy) 0%, var(--navy2) 100%);
+    color:#fff;padding:16px 18px 12px;position:sticky;top:0;z-index:50;
+    box-shadow:0 4px 18px rgba(0,0,0,.25);
+  }
+  .topbar-inner{max-width:1150px;margin:0 auto;}
+  .badge{
+    display:inline-block;background:var(--sky);color:#fff;font-size:11px;font-weight:700;
+    letter-spacing:1px;padding:5px 12px;border-radius:20px;text-transform:uppercase;margin-bottom:8px;
+  }
+  header.topbar h1{margin:0 0 4px;font-size:clamp(18px,3.6vw,26px);}
+  header.topbar p{margin:0 0 12px;color:#b9c8de;font-size:13px;}
+  nav.phasenav{display:flex;gap:6px;flex-wrap:wrap;}
+  nav.phasenav button{
+    flex:1 1 90px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);
+    color:#dce6f5;padding:8px 6px;border-radius:10px;font-size:10.5px;font-weight:600;cursor:pointer;
+    transition:.2s;text-align:center;
+  }
+  nav.phasenav button .num{display:block;font-size:9px;font-weight:800;color:var(--amber);letter-spacing:1px;margin-bottom:2px;}
+  nav.phasenav button.active{background:var(--sky);border-color:var(--sky);color:#fff;}
+  nav.phasenav button:hover:not(.active){background:rgba(255,255,255,0.16);}
+  .progress-outer{height:6px;background:rgba(255,255,255,0.15);border-radius:6px;margin-top:10px;overflow:hidden;}
+  .progress-inner{height:100%;width:0%;background:linear-gradient(90deg,var(--sky),var(--amber));transition:width .4s ease;}
+  main{max-width:1150px;margin:0 auto;padding:26px 18px 70px;}
+  .phase{display:none;animation:fadeIn .4s ease;}
+  .phase.active{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+  .phase-title{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+  .phase-title .bar{width:5px;height:26px;background:var(--sky);border-radius:3px;}
+  .phase-title h2{margin:0;font-size:clamp(19px,3.2vw,25px);}
+  .phase-sub{color:var(--muted);margin:0 0 22px;font-size:14.5px;max-width:760px;}
+  .lab-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px 22px;margin-bottom:20px;}
+  
+  .audio-player-box{
+    background:#eef4fb;border-left:5px solid var(--sky);padding:16px 20px;border-radius:10px;
+    display:flex;align-items:center;gap:16px;margin-bottom:24px;flex-wrap:wrap;
+  }
+  .audio-btn-group{display:flex;gap:8px;flex-shrink:0;}
+  .audio-btn{
+    width:44px;height:44px;border-radius:50%;color:#fff;border:none;
+    font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:.2s;box-shadow:0 4px 12px rgba(11,31,58,0.15);
+  }
+  .audio-btn:hover{transform:scale(1.08);}
+  .audio-btn.play-btn{background:var(--sky);}
+  .audio-btn.play-btn:hover{background:var(--navy);}
+  .audio-btn.pause-btn{background:var(--amber);}
+  .audio-btn.pause-btn:hover{background:var(--red);}
+  .audio-btn.small{width:36px;height:36px;font-size:14px;}
+  .audio-info{flex:1;min-width:150px;}
+  .audio-info h4{margin:0 0 4px;font-size:15px;color:var(--navy);}
+  .audio-info p{margin:0;font-size:12.5px;color:var(--muted);}
+
+  .question-block{margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid #eef4fb;}
+  .question-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+  .q-text{font-size:15.5px;font-weight:700;color:var(--ink);margin-bottom:12px;}
+  .opt-grid{display:grid;grid-template-columns:1fr;gap:10px;}
+  .opt-btn{
+    background:#f7fafd;border:2px solid #e2ebf3;border-radius:12px;padding:12px 16px;
+    font-size:14px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer;transition:.15s;
+    display:flex;align-items:center;gap:10px;
+  }
+  .opt-btn:hover{border-color:var(--sky);background:#fff;}
+  .opt-btn.correct{background:#e8f9ee;border-color:var(--green);color:#1c8a4d;}
+  .opt-btn.wrong{background:#fdecec;border-color:var(--red);color:#c53030;}
+  .opt-btn:disabled{opacity:0.6;cursor:not-allowed;}
+
+  .complete-item{margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid #eef4fb;}
+  .complete-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+  .complete-sentence{font-size:17px;font-weight:700;color:var(--navy);margin:12px 0;line-height:2.2;}
+  .blank-input{
+    display:inline-block;min-width:140px;padding:6px 10px;border:2px dashed var(--sky);
+    border-radius:6px;font-size:15px;font-weight:700;color:var(--ink);
+    background:#fff;outline:none;text-align:center;margin:0 4px;
+  }
+  .blank-input:focus{border-color:var(--navy);border-style:solid;}
+  .blank-input.correct{border-color:var(--green);border-style:solid;background:#e8f9ee;color:#1c8a4d;}
+  .blank-input.wrong{border-color:var(--red);border-style:solid;background:#fdecec;color:#c53030;}
+  .blank-input:disabled{opacity:0.75;}
+  .type-badge{
+    display:inline-block;font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;
+    margin-left:6px;letter-spacing:.5px;text-transform:uppercase;
+  }
+  .type-badge.verb{background:#e8f0fe;color:#1a73e8;}
+  .type-badge.toBe{background:#fce8e6;color:#ea5455;}
+  .complete-check-btn{
+    background:var(--sky);color:#fff;border:none;padding:10px 20px;border-radius:10px;font-weight:700;
+    cursor:pointer;font-size:13.5px;transition:.2s;margin-top:10px;
+  }
+  .complete-check-btn:hover{background:var(--navy);}
+  .complete-check-btn:disabled{opacity:0.5;cursor:not-allowed;}
+  .complete-feedback{font-size:13px;font-weight:700;margin-top:8px;min-height:18px;}
+  .complete-feedback.ok{color:var(--green);}
+  .complete-feedback.no{color:var(--red);}
+
+  .open-answer-input{
+    width:100%;min-height:80px;padding:12px;border-radius:10px;border:2px solid #e2ebf3;
+    font-size:14px;font-family:inherit;font-weight:600;color:var(--ink);outline:none;
+    resize:vertical;margin-top:8px;
+  }
+  .open-answer-input:focus{border-color:var(--sky);}
+  .open-answer-input:disabled{opacity:0.6;background:#f7fafd;}
+  .open-answer-input.correct{border-color:var(--green);background:#e8f9ee;}
+  .open-answer-input.wrong{border-color:var(--red);background:#fdecec;}
+  .open-check-btn{
+    background:var(--purple);color:#fff;border:none;padding:10px 20px;border-radius:10px;font-weight:700;
+    cursor:pointer;font-size:13.5px;transition:.2s;margin-top:10px;
+  }
+  .open-check-btn:hover{background:var(--navy);}
+  .open-check-btn:disabled{opacity:0.5;cursor:not-allowed;}
+
+  .attempt-tag{
+    display:inline-block;font-size:11px;font-weight:800;color:var(--amber);background:#fff2da;
+    padding:3px 9px;border-radius:20px;margin-left:8px;letter-spacing:.5px;
+  }
+  .attempt-tag.maxed{color:var(--red);background:#fdecec;font-weight:900;}
+  .retry-note{
+    background:#fff6e6;border-left:5px solid var(--amber);padding:12px 16px;border-radius:10px;
+    font-size:13px;color:#7a5300;margin-bottom:20px;
+  }
+  .final-wrap{max-width:750px;margin:0 auto;text-align:center;}
+  .final-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:40px 26px;}
+  .medal{font-size:80px;margin-bottom:6px;}
+  .final-card h3{font-size:26px;color:var(--navy);margin:0 0 4px;}
+  .final-card .medal-label{font-weight:800;color:var(--amber);text-transform:uppercase;letter-spacing:1px;font-size:13px;margin-bottom:18px;}
+  .final-score-big{font-size:52px;font-weight:900;color:var(--sky);margin-bottom:4px;}
+  .final-score-sub{color:var(--muted);font-size:13px;margin-bottom:26px;}
+  .final-breakdown{display:flex;flex-direction:column;gap:12px;text-align:left;margin-bottom:26px;}
+  .fb-row{display:flex;align-items:center;gap:12px;}
+  .fb-row .fb-label{width:210px;font-size:13px;font-weight:700;color:var(--ink);flex-shrink:0;}
+  .fb-row .fb-bar-outer{flex:1;height:10px;background:#e2ebf3;border-radius:6px;overflow:hidden;}
+  .fb-row .fb-bar-inner{height:100%;background:linear-gradient(90deg,var(--sky),var(--green));border-radius:6px;}
+  .fb-row .fb-val{width:60px;text-align:right;font-size:12.5px;font-weight:800;color:var(--muted);}
+  .restart-btn{background:var(--amber);border:none;color:#3a2600;padding:13px 26px;border-radius:10px;font-weight:800;cursor:pointer;font-size:14.5px;}
+  .restart-btn:hover{background:var(--sky);color:#fff;}
+  .result-box{margin-top:20px;padding:20px;border-radius:12px;font-weight:700;font-size:18px;}
+  .result-box.pass{background:#e8f9ee;color:var(--green);border:2px solid var(--green);}
+  .result-box.fail{background:#fdecec;color:var(--red);border:2px solid var(--red);}
+  footer.bottom{text-align:center;color:var(--muted);font-size:12px;padding:20px;}
+  footer.bottom span{color:var(--sky);font-weight:700;}
+  @media(max-width:640px){
+    nav.phasenav{gap:5px;}
+    nav.phasenav button{font-size:10px;padding:7px 4px;}
+    .fb-row .fb-label{width:130px;font-size:11px;}
+    .audio-player-box{gap:10px;}
+    .audio-btn-group{gap:5px;}
+    .audio-btn{width:38px;height:38px;font-size:15px;}
+    .blank-input{min-width:100px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="badge">Picken-Glish Aviation · A1 Audio Lab</span>
+    <h1>Flight 1: To Be &amp; Present Progressive</h1>
+    <p>Dynamic A1 Listening Lab · Super Slow Speed (0.80x) · Essential Aviation Roles &amp; Actions</p>
+    <nav class="phasenav" id="phaseNav">
+      <button class="phase-btn active" data-phase="1"><span class="num">SECTION 1</span>Complete Word</button>
+      <button class="phase-btn" data-phase="2"><span class="num">SECTION 2</span>Medium Listening</button>
+      <button class="phase-btn" data-phase="3"><span class="num">SECTION 3</span>Long Briefing</button>
+      <button class="phase-btn" data-phase="4"><span class="num">SECTION 4</span>A1 Listening Drill</button>
+      <button class="phase-btn" data-phase="5"><span class="num">SECTION 5</span>Grammar Focus</button>
+      <button class="phase-btn" data-phase="6"><span class="num">SECTION 6</span>Simple Passages</button>
+      <button class="phase-btn" data-phase="7"><span class="num">SECTION 7</span>Cockpit Dialogues</button>
+      <button class="phase-btn" data-phase="8"><span class="num">SECTION 8</span>Final Review</button>
+    </nav>
+    <div class="progress-outer"><div class="progress-inner" id="topProgress"></div></div>
+  </div>
+</header>
+
+<main>
+
+  <section class="phase active" id="phase1">
+    <div class="phase-title"><span class="bar"></span><h2>Section 1: Basic Vocabulary — Complete the Word</h2></div>
+    <p class="phase-sub">Listen to simple aviation statements and fill in the missing verb or action. 3 attempts per sentence.</p>
+    <div class="retry-note">💡 Velocidad ajustada a nivel A1 básico (0.80x) con oraciones muy cortas y directas.</div>
+    <div class="lab-card" id="completeArea"></div>
+  </section>
+
+  <section class="phase" id="phase2">
+    <div class="phase-title"><span class="bar"></span><h2>Section 2: Medium Listening — Roles &amp; Actions</h2></div>
+    <p class="phase-sub">Listen to very short descriptions and answer comprehension questions. 3 attempts per question.</p>
+    <div id="listenMediumArea"></div>
+  </section>
+
+  <section class="phase" id="phase3">
+    <div class="phase-title"><span class="bar"></span><h2>Section 3: Long Listening — Airport Scene</h2></div>
+    <p class="phase-sub">Listen to a basic airport scene report and analyze the actions. 3 attempts per question.</p>
+    <div id="listenLongArea"></div>
+  </section>
+
+  <section class="phase" id="phase4">
+    <div class="phase-title"><span class="bar"></span><h2>Section 4: A1 Listening Drill — Identify the Action</h2></div>
+    <p class="phase-sub">Listen carefully to the audio statement and select the exact matching sentence. 3 attempts per question.</p>
+    <div class="retry-note">🎧 Escucha atentamente la locución a velocidad lenta y detecta la acción precisa.</div>
+    <div class="lab-card" id="drillArea"></div>
+  </section>
+
+  <section class="phase" id="phase5">
+    <div class="phase-title"><span class="bar"></span><h2>Section 5: Grammar Focus — To Be &amp; Present Progressive</h2></div>
+    <p class="phase-sub">Listen to radio transmissions and choose the correct form of the verb "To Be" (am, is, are) or the correct action.</p>
+    <div class="retry-note">🎧 Analiza oraciones básicas para dominar el verbo To Be y las acciones en tiempo real.</div>
+    <div class="lab-card" id="indefiniteArea"></div>
+  </section>
+
+  <section class="phase" id="phase6">
+    <div class="phase-title"><span class="bar"></span><h2>Section 6: Simple Passages — Open Answers</h2></div>
+    <p class="phase-sub">Listen to a simple passage about the airport and write short sentences addressing the questions.</p>
+    <div class="retry-note">💡 Responde en oraciones cortas demostrando comprensión de los conceptos básicos.</div>
+    <div class="lab-card" id="storyArea"></div>
+  </section>
+
+  <section class="phase" id="phase7">
+    <div class="phase-title"><span class="bar"></span><h2>Section 7: Cockpit Dialogues — Basic Roleplay</h2></div>
+    <p class="phase-sub">Listen to realistic pilot-ATC and Captain-First Officer interactions regarding daily operations.</p>
+    <div class="retry-note">🎧 Evalúa las respuestas operativas tomadas durante los diálogos de cabina reproducidos.</div>
+    <div class="lab-card" id="roleplayArea"></div>
+  </section>
+
+  <section class="phase" id="phase8">
+    <div class="phase-title"><span class="bar"></span><h2>Final Review &amp; A1 Evaluation Summary</h2></div>
+    <p class="phase-sub">Comprehensive evaluation of your A1 Flight Audio Lab performance. Minimum 80% required to pass.</p>
+    <div class="final-wrap" id="finalArea"></div>
+  </section>
+
+</main>
+
+<footer class="bottom">✈️ Picken-Glish Aviation · <span>A1 Basic Audio Lab &amp; Technical English</span></footer>
+
+<script>
+/* ============================================================
+   AUDIO SCRIPTS — NON-REPETITIVE & DIVERSIFIED A1 CONTENT
+   ============================================================ */
+const AUDIOS = {
+  // Section 1
+  c1:  "The pilot is flying the airplane.",
+  c2:  "The airplane is taking off right now.",
+  c3:  "The passengers are boarding the aircraft.",
+  c4:  "The mechanic is checking the engine.",
+  c5:  "The airplane is landing on the runway.",
+  c6:  "We are taxiing to Gate 5.",
+  c7:  "The flight attendant is serving water.",
+  c8:  "The controller is watching the radar screen.",
+  c9:  "The marshaller is guiding the airplane.",
+  c10: "The handler is loading suitcases.",
+
+  // Section 2
+  s2a: "Good morning. The passengers are boarding the plane. The pilot is in the cockpit. The flight attendant is serving water.",
+  s2b: "Look at the mechanic. He is checking the engine. The airplane is not flying now. It is on the ground.",
+
+  // Section 3
+  s3a: "Look at the airport. The mechanic is checking the engine. The marshaller is guiding the plane. The plane is taking off now. The pilot is flying to Madrid. The passengers are sitting in the cabin.",
+
+  // Section 4
+  dr1: "The pilot is flying the airplane.",
+  dr2: "The mechanic is checking the engine.",
+  dr3: "The passengers are boarding the aircraft.",
+  dr4: "The airplane is taking off right now.",
+  dr5: "We are taxiing to Gate 5.",
+  dr6: "The flight attendant is serving water.",
+
+  // Section 5
+  gt1: "I am a commercial pilot.",
+  gt2: "She is an expert flight attendant.",
+  gt3: "They are in the tower.",
+  gt4: "The passenger is at Gate 3.",
+  gt5: "He is an aviation mechanic.",
+  gt6: "The airplane is taking off right now.",
+  gt7: "The passenger is boarding the aircraft.",
+  gt8: "We are taxiing to Gate 5.",
+
+  // Section 6
+  passage1: "The pilot is in the cockpit. She is flying the plane. The passengers are in the cabin. They are reading books. The mechanic is checking the engine outside.",
+
+  // Section 7
+  dialogue1: "ATC, this is Flight 1. We are taxiing to runway 2. We are ready for takeoff. Flight 1, ATC. You are clear for takeoff.",
+  dialogue2: "Captain, the mechanic is checking the engine. He is not finished. Okay, we are waiting."
+};
+
+/* ============================================================
+   AUDIO PLAYER — PLAY (A1 Speed: 0.80) / PAUSE
+   ============================================================ */
+function playAudio(key){
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(AUDIOS[key]);
+  u.lang = 'en-GB';
+  u.rate = 0.80; // Velocidad súper lenta A1
+  u.pitch = 1;
+  const voices = window.speechSynthesis.getVoices();
+  let targetVoice = voices.find(v => v.lang === 'en-GB' && v.name.includes('Google')) ||
+                    voices.find(v => v.lang === 'en-GB') ||
+                    voices.find(v => v.lang && v.lang.startsWith('en'));
+  if(targetVoice) u.voice = targetVoice;
+  window.speechSynthesis.speak(u);
+}
+function pauseAudio(){
+  if(!('speechSynthesis' in window)) return;
+  if(window.speechSynthesis.speaking && !window.speechSynthesis.paused){
+    window.speechSynthesis.pause();
+  }
+}
+window.speechSynthesis && window.speechSynthesis.getVoices();
+
+/* ============================================================
+   SOUND FX
+   ============================================================ */
+let audioCtx;
+function getCtx(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function playDing(){
+  try{
+    const ctx = getCtx();
+    [880, 1320].forEach((freq, i)=>{
+      const osc = ctx.createOscillator(); const gain = ctx.createGain();
+      osc.type='sine'; osc.frequency.value=freq;
+      const start=ctx.currentTime+i*0.09;
+      gain.gain.setValueAtTime(0.0001,start);
+      gain.gain.exponentialRampToValueAtTime(0.25,start+0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001,start+0.25);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(start); osc.stop(start+0.28);
+    });
+  }catch(e){}
+}
+function playBuzz(){
+  try{
+    const ctx = getCtx();
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type='sawtooth'; osc.frequency.value=130;
+    const start=ctx.currentTime;
+    gain.gain.setValueAtTime(0.0001,start);
+    gain.gain.exponentialRampToValueAtTime(0.2,start+0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001,start+0.35);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(start); osc.stop(start+0.38);
+  }catch(e){}
+}
+
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+/* ============================================================
+   GLOBAL STATS
+   ============================================================ */
+const STATS = {
+  totalCorrect: 0,
+  totalWrong: 0,
+  sections: {
+    s1: { correct: 0, wrong: 0, max: 10 },
+    s2: { correct: 0, wrong: 0, max: 6 },
+    s3: { correct: 0, wrong: 0, max: 3 },
+    s4: { correct: 0, wrong: 0, max: 6 },
+    s5: { correct: 0, wrong: 0, max: 8 },
+    s6: { correct: 0, wrong: 0, max: 3 },
+    s7: { correct: 0, wrong: 0, max: 4 }
+  }
+};
+function addCorrect(sec){ STATS.totalCorrect++; STATS.sections[sec].correct++; }
+function addWrong(sec){ STATS.totalWrong++; STATS.sections[sec].wrong++; }
+
+/* ============================================================
+   SECTION 1 — TECHNICAL VOCABULARY (Complete the Word)
+   ============================================================ */
+const COMPLETE_DATA = [
+  { id:'c1',  audio:'c1',  type:'verb', sentence:'The pilot is ______ the airplane.', answer:'flying', alt:['flying'] },
+  { id:'c2',  audio:'c2',  type:'verb', sentence:'The airplane is ______ off right now.', answer:'taking', alt:['taking'] },
+  { id:'c3',  audio:'c3',  type:'verb', sentence:'The passengers are ______ the aircraft.', answer:'boarding', alt:['boarding'] },
+  { id:'c4',  audio:'c4',  type:'verb', sentence:'The mechanic is ______ the engine.', answer:'checking', alt:['checking'] },
+  { id:'c5',  audio:'c5',  type:'verb', sentence:'The airplane is ______ on the runway.', answer:'landing', alt:['landing'] },
+  { id:'c6',  audio:'c6',  type:'verb', sentence:'We are ______ to Gate 5.', answer:'taxiing', alt:['taxiing'] },
+  { id:'c7',  audio:'c7',  type:'verb', sentence:'The flight attendant is ______ water.', answer:'serving', alt:['serving'] },
+  { id:'c8',  audio:'c8',  type:'verb', sentence:'The controller is ______ the radar screen.', answer:'watching', alt:['watching'] },
+  { id:'c9',  audio:'c9',  type:'verb', sentence:'The marshaller is ______ the airplane.', answer:'guiding', alt:['guiding'] },
+  { id:'c10', audio:'c10', type:'verb', sentence:'The handler is ______ suitcases.', answer:'loading', alt:['loading'] }
+];
+
+const completeState = {};
+
+function buildComplete(){
+  const area = document.getElementById('completeArea');
+  area.innerHTML = COMPLETE_DATA.map((item, i) => {
+    completeState[item.id] = { attempts:0, solved:false, maxAttempts:3 };
+    const parts = item.sentence.split('______');
+    let badge = '<span class="type-badge verb">Action</span>';
+    return `
+      <div class="complete-item" id="${item.id}">
+        <div class="audio-btn-group" style="margin-bottom:8px;">
+          <button class="audio-btn play-btn small" onclick="playAudio('${item.audio}')">🔊</button>
+          <button class="audio-btn pause-btn small" onclick="pauseAudio()">⏸</button>
+          <span style="font-weight:700;color:var(--muted);font-size:13px;margin-left:8px;">
+            Sentence ${i+1} ${badge} 
+            <span class="attempt-tag" id="${item.id}-tag">0/3 attempts</span>
+          </span>
+        </div>
+        <div class="complete-sentence">
+          ${parts[0]}<input class="blank-input" id="${item.id}-input" type="text" placeholder="type missing word...">${parts[1] || ''}
+        </div>
+        <button class="complete-check-btn" id="${item.id}-check" onclick="checkComplete('${item.id}')">Check</button>
+        <div class="complete-feedback" id="${item.id}-fb"></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function checkComplete(id){
+  const state = completeState[id];
+  if(state.solved) return;
+  if(state.attempts >= state.maxAttempts) return;
+
+  const item = COMPLETE_DATA.find(x => x.id === id);
+  const input = document.getElementById(id+'-input');
+  const fb = document.getElementById(id+'-fb');
+  const tag = document.getElementById(id+'-tag');
+  const val = input.value.trim().toLowerCase();
+
+  if(val.length < 1){
+    fb.textContent = '⚠️ Please type a word.';
+    fb.className = 'complete-feedback no';
+    return;
+  }
+
+  const accepted = item.alt ? item.alt.map(a=>a.toLowerCase()) : [item.answer.toLowerCase()];
+  if(accepted.includes(val)){
+    state.solved = true;
+    input.disabled = true;
+    input.classList.add('correct');
+    addCorrect('s1');
+    fb.textContent = `✔ Correct! The word is "${item.answer}".`;
+    fb.className = 'complete-feedback ok';
+    playDing();
+    document.getElementById(id+'-check').disabled = true;
+    tag.textContent = '✔ Solved';
+    tag.style.color = 'var(--green)';
+    tag.style.background = '#e8f9ee';
+  } else {
+    state.attempts++;
+    addWrong('s1');
+    input.classList.add('wrong');
+    const rem = state.maxAttempts - state.attempts;
+    fb.textContent = `❌ Not correct. ${rem} attempts left.`;
+    fb.className = 'complete-feedback no';
+    playBuzz();
+    tag.textContent = state.attempts + '/3 attempts';
+    tag.style.color = 'var(--red)';
+    tag.style.background = '#fdecec';
+    setTimeout(()=>{ input.classList.remove('wrong'); }, 800);
+
+    if(state.attempts >= state.maxAttempts){
+      input.disabled = true;
+      document.getElementById(id+'-check').disabled = true;
+      tag.textContent = '❌ Max attempts (3/3)';
+      tag.className = 'attempt-tag maxed';
+      fb.textContent = `❌ Maximum attempts reached. The correct word is: "${item.answer}"`;
+    }
+  }
+}
+
+/* ============================================================
+   SECTIONS 2 & 3 — LISTENING MCQ (A1 Level)
+   ============================================================ */
+const LISTEN_MEDIUM = [
+  { id:'lm_a', audio:'s2a', title:'Audio A — Boarding the Plane', sub:'A1 Basic Briefing',
+    questions:[
+      { id:'lm_a1', q:'Who is in the cockpit?',
+        options:[
+          {t:'The pilot', c:true},
+          {t:'The mechanic', c:false},
+          {t:'The flight attendant', c:false}
+        ]},
+      { id:'lm_a2', q:'What is the flight attendant doing?',
+        options:[
+          {t:'Serving water', c:true},
+          {t:'Checking the engine', c:false},
+          {t:'Flying the plane', c:false}
+        ]}
+    ]
+  },
+  { id:'lm_b', audio:'s2b', title:'Audio B — The Mechanic', sub:'A1 Ground Operations',
+    questions:[
+      { id:'lm_b1', q:'What is the mechanic doing?',
+        options:[
+          {t:'Checking the engine', c:true},
+          {t:'Serving water', c:false},
+          {t:'Landing the plane', c:false}
+        ]},
+      { id:'lm_b2', q:'Is the airplane flying right now?',
+        options:[
+          {t:'No, it is on the ground', c:true},
+          {t:'Yes, it is flying', c:false},
+          {t:'Yes, it is taking off', c:false}
+        ]}
+    ]
+  }
+];
+
+const LISTEN_LONG = [
+  { id:'ll', audio:'s3a', title:'Airport Scene Overview', sub:'A1 Flight Operations Report',
+    questions:[
+      { id:'ll_1', q:'What is the marshaller doing?',
+        options:[
+          {t:'Guiding the plane', c:true},
+          {t:'Checking the engine', c:false},
+          {t:'Reading a book', c:false}
+        ]},
+      { id:'ll_2', q:'Where is the pilot flying to?',
+        options:[
+          {t:'Madrid', c:true},
+          {t:'London', c:false},
+          {t:'New York', c:false}
+        ]},
+      { id:'ll_3', q:'Where are the passengers?',
+        options:[
+          {t:'In the cabin', c:true},
+          {t:'On the runway', c:false},
+          {t:'In the cockpit', c:false}
+        ]}
+    ]
+  }
+];
+
+const listenState = {};
+
+function buildListening(containerId, dataList, sectionKey){
+  const container = document.getElementById(containerId);
+  container.innerHTML = dataList.map(item => {
+    const questionsHTML = item.questions.map((q, qi) => {
+      listenState[q.id] = { attempts:0, solved:false, maxAttempts:3 };
+      const shuffled = shuffle([...q.options]);
+      return `
+        <div class="question-block" id="${q.id}">
+          <div class="q-text">${qi+1}. ${q.q} <span class="attempt-tag" id="${q.id}-tag">0/3 attempts</span></div>
+          <div class="opt-grid">
+            ${shuffled.map(o => `<button class="opt-btn" onclick="checkListenMCQ('${q.id}', this, ${o.c}, '${sectionKey}')">${o.t}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+    return `
+      <div class="lab-card">
+        <div class="audio-player-box">
+          <div class="audio-btn-group">
+            <button class="audio-btn play-btn" onclick="playAudio('${item.audio}')">🔊</button>
+            <button class="audio-btn pause-btn" onclick="pauseAudio()">⏸</button>
+          </div>
+          <div class="audio-info">
+            <h4>${item.title}</h4>
+            <p>${item.sub}</p>
+          </div>
+        </div>
+        ${questionsHTML}
+      </div>
+    `;
+  }).join('');
+}
+
+function checkListenMCQ(qid, btn, isCorrect, sec){
+  const state = listenState[qid];
+  if(state.solved) return;
+  if(state.attempts >= state.maxAttempts) return;
+
+  const block = document.getElementById(qid);
+  const tag = document.getElementById(qid+'-tag');
+
+  if(isCorrect){
+    btn.classList.add('correct');
+    block.querySelectorAll('.opt-btn').forEach(b => { b.style.pointerEvents='none'; b.disabled=true; });
+    state.solved = true;
+    addCorrect(sec);
+    playDing();
+    tag.textContent = '✔ Correct! (' + (state.attempts+1) + '/3)';
+    tag.style.color = 'var(--green)';
+    tag.style.background = '#e8f9ee';
+  } else {
+    btn.classList.add('wrong');
+    state.attempts++;
+    addWrong(sec);
+    playBuzz();
+    const rem = state.maxAttempts - state.attempts;
+    tag.textContent = state.attempts + '/3 attempts — ' + rem + ' left';
+    tag.style.color = 'var(--red)';
+    tag.style.background = '#fdecec';
+    setTimeout(()=>{ btn.classList.remove('wrong'); }, 600);
+
+    if(state.attempts >= state.maxAttempts){
+      block.querySelectorAll('.opt-btn').forEach(b => { b.style.pointerEvents='none'; b.disabled=true; });
+      tag.textContent = '❌ Max attempts (3/3)';
+      tag.className = 'attempt-tag maxed';
+    }
+  }
+}
+
+/* ============================================================
+   SECTION 4 — LISTENING DRILL (A1 Level)
+   ============================================================ */
+const DRILL_DATA = [
+  { id:'dr1', audio:'dr1', options:[
+    {t:'The pilot is flying the airplane.', c:true},
+    {t:'The mechanic is flying the airplane.', c:false},
+    {t:'The passenger is flying the airplane.', c:false}
+  ]},
+  { id:'dr2', audio:'dr2', options:[
+    {t:'The mechanic is checking the engine.', c:true},
+    {t:'The pilot is checking the engine.', c:false},
+    {t:'The controller is checking the engine.', c:false}
+  ]},
+  { id:'dr3', audio:'dr3', options:[
+    {t:'The passengers are boarding the aircraft.', c:true},
+    {t:'The passengers are flying the aircraft.', c:false},
+    {t:'The passengers are landing the aircraft.', c:false}
+  ]},
+  { id:'dr4', audio:'dr4', options:[
+    {t:'The airplane is taking off right now.', c:true},
+    {t:'The airplane is landing right now.', c:false},
+    {t:'The airplane is boarding right now.', c:false}
+  ]},
+  { id:'dr5', audio:'dr5', options:[
+    {t:'We are taxiing to Gate 5.', c:true},
+    {t:'We are flying to Gate 5.', c:false},
+    {t:'We are landing at Gate 5.', c:false}
+  ]},
+  { id:'dr6', audio:'dr6', options:[
+    {t:'The flight attendant is serving water.', c:true},
+    {t:'The flight attendant is checking the engine.', c:false},
+    {t:'The flight attendant is flying the plane.', c:false}
+  ]}
+];
+
+const drillState = {};
+
+function buildDrill(){
+  const area = document.getElementById('drillArea');
+  area.innerHTML = DRILL_DATA.map((item, i) => {
+    drillState[item.id] = { attempts:0, solved:false, maxAttempts:3 };
+    const shuffled = shuffle([...item.options]);
+    return `
+      <div class="question-block" id="${item.id}">
+        <div class="q-text">${i+1}. Listen and select the matching A1 statement: <span class="attempt-tag" id="${item.id}-tag">0/3 attempts</span></div>
+        <div class="audio-btn-group" style="margin-bottom:12px;">
+          <button class="audio-btn play-btn small" onclick="playAudio('${item.audio}')">🔊</button>
+          <button class="audio-btn pause-btn small" onclick="pauseAudio()">⏸</button>
+        </div>
+        <div class="opt-grid">
+          ${shuffled.map(o => `<button class="opt-btn" onclick="checkDrill('${item.id}', this, ${o.c})">${o.t}</button>`).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function checkDrill(qid, btn, isCorrect){
+  const state = drillState[qid];
+  if(state.solved) return;
+  if(state.attempts >= state.maxAttempts) return;
+
+  const block = document.getElementById(qid);
+  const tag = document.getElementById(qid+'-tag');
+
+  if(isCorrect){
+    btn.classList.add('correct');
+    block.querySelectorAll('.opt-btn').forEach(b => { b.style.pointerEvents='none'; b.disabled=true; });
+    state.solved = true;
+    addCorrect('s4');
+    playDing();
+    tag.textContent = '✔ Correct! (' + (state.attempts+1) + '/3)';
+    tag.style.color = 'var(--green)';
+    tag.style.background = '#e8f9ee';
+  } else {
+    btn.classList.add('wrong');
+    state.attempts++;
+    addWrong('s4');
+    playBuzz();
+    const rem = state.maxAttempts - state.attempts;
+    tag.textContent = state.attempts + '/3 attempts — ' + rem + ' left';
+    tag.style.color = 'var(--red)';
+    tag.style.background = '#fdecec';
+    setTimeout(()=>{ btn.classList.remove('wrong'); }, 600);
+
+    if(state.attempts >= state.maxAttempts){
+      block.querySelectorAll('.opt-btn').forEach(b => { b.style.pointerEvents='none'; b.disabled=true; });
+      tag.textContent = '❌ Max attempts (3/3)';
+      tag.className = 'attempt-tag maxed';
+    }
+  }
+}
+
+/* ============================================================
+   SECTION 5 — GRAMMAR FOCUS (TO BE & PRESENT PROGRESSIVE)
+   ============================================================ */
+const INDEFINITE_DATA = [
+  { id:'gt1', audio:'gt1', options:[
+    {t:'I am a commercial pilot.', c:true},
+    {t:'I is a commercial pilot.', c:false},
+    {t:'I are a commercial pilot.', c:false}
+  ]},
+  { id:'gt2', audio:'gt2', options:[
+    {t:'She is an expert flight attendant.', c:true},
+    {t:'She am an expert flight attendant.', c:false},
+    {t:'She are an expert flight attendant.', c:false}
+  ]},
+  { id:'gt3', audio:'gt3', options:[
+    {t:'They are in the tower.', c:true},
+    {t:'They is in the tower.', c:false},
+    {t:'They am in the tower.', c:false}
+  ]},
+  { id:'gt4', audio:'gt4', options:[
+    {t:'The passenger is at Gate 3.', c:true},
+    {t:'The passenger are at Gate 3.', c:false},
+    {t:'The passenger am at Gate 3.', c:false}
+  ]},
+  { id:'gt5', audio:'gt5', options:[
+    {t:'He is an aviation mechanic.', c:true},
+    {t:'He are an aviation mechanic.', c:false},
+    {t:'He am an aviation mechanic.', c:false}
+  ]},
+  { id:'gt6', audio:'gt6', options:[
+    {t:'The airplane is taking off right now.', c:true},
+    {t:'The airplane are taking off right now.', c:false},
+    {t:'The airplane am taking off right now.', c:false}
+  ]},
+  { id:'gt7', audio:'gt7', options:[
+    {t:'The passenger is boarding the aircraft.', c:true},
+    {t:'The passenger are boarding the aircraft.', c:false},
+    {t:'The passenger am boarding the aircraft.', c:false}
+  ]},
+  { id:'gt8', audio:'gt8', options:[
+    {t:'We are taxiing to Gate 5.', c:true},
+    {t:'We is taxiing to Gate 5.', c:false},
+    {t:'We am taxiing to Gate 5.', c:false}
+  ]}
+];
+
+const indefiniteState = {};
+
+function buildIndefinite(){
+  const area = document.getElementById('indefiniteArea');
+  area.innerHTML = INDEFINITE_DATA.map((item, i) => {
+    indefiniteState[item.id] = { attempts:0, solved:false, maxAttempts:3 };
+    const shuffled = shuffle([...item.options]);
+    return `
+      <div class="question-block" id="${item.id}">
+        <div class="q-text">${i+1}. Listen and select the correct sentence: <span class="attempt-tag" id="${item.id}-tag">0/3 attempts</span></div>
+        <div class="audio-btn-group" style="margin-bottom:12px;">
+          <button class="audio-btn play-btn small" onclick="playAudio('${item.audio}')">🔊</button>
+          <button class="audio-btn pause-btn small" onclick="pauseAudio()">⏸</button>
+        </div>
+        <div class="opt-grid">
+          ${shuffled.map(o => `<button class="opt-btn" onclick="checkIndefinite('${item.id}', this, ${o.c})">${o.t}</button>`).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function checkIndefinite(qid, btn, isCorrect){
+  const state = indefiniteState[qid];
+  if(state.solved) return;
+  if(state.attempts >= state.maxAttempts) return;
+
+  const block = document.getElementById(qid);
+  const tag = document.getElementById(qid+'-tag');
+
+  if(isCorrect){
+    btn.classList.add('correct');
+    block.querySelectorAll('.opt-btn').forEach(b => { b.style.pointerEvents='none'; b.disabled=true; });
+    state.solved = true;
+    addCorrect('s5');
+    playDing();
+    tag.textContent = '✔ Correct! (' + (state.attempts+1) + '/3)';
+    tag.style.color = 'var(--green)';
+    tag.style.background = '#e8f9ee';
+  } else {
+    btn.classList.add('wrong');
+    state.attempts++;
+    addWrong('s5');
+    playBuzz();
+    const rem = state.maxAttempts - state.attempts;
+    tag.textContent = state.attempts + '/3 attempts — ' + rem + ' left';
+    tag.style.color = 'var(--red)';
+    tag.style.background = '#fdecec';
+    setTimeout(()=>{ btn.classList.remove('wrong'); }, 600);
+
+    if(state.attempts >= state.maxAttempts){
+      block.querySelectorAll('.opt-btn').forEach(b => { b.style.pointerEvents='none'; b.disabled=true; });
+      tag.textContent = '❌ Max attempts (3/3)';
+      tag.className = 'attempt-tag maxed';
+    }
+  }
+}
+
+/* ============================================================
+   SECTION 6 — SIMPLE PASSAGES (Open Answers A1)
+   ============================================================ */
+const STORY_DATA = {
+  audio: 'passage1',
+  title: 'Passage 1: The Airport',
+  sub: 'Listen to the audio and answer the questions in short sentences',
+  questions: [
+    { id:'st1',
+      q:'Where is the pilot?',
+      keywords:['cockpit'],
+      minKeywords:1,
+      sample:'The pilot is in the cockpit.'
+    },
+    { id:'st2',
+      q:'What are the passengers doing?',
+      keywords:['reading', 'books'],
+      minKeywords:1,
+      sample:'The passengers are reading books.'
+    },
+    { id:'st3',
+      q:'What is the mechanic checking?',
+      keywords:['engine'],
+      minKeywords:1,
+      sample:'The mechanic is checking the engine.'
+    }
+  ]
+};
+
+const storyState = {};
+
+function buildStory(){
+  const area = document.getElementById('storyArea');
+  const questionsHTML = STORY_DATA.questions.map((q, i) => {
+    storyState[q.id] = { attempts:0, solved:false, maxAttempts:3 };
+    return `
+      <div class="question-block" id="${q.id}">
+        <div class="q-text">${i+1}. ${q.q} <span class="attempt-tag" id="${q.id}-tag">0/3 attempts</span></div>
+        <textarea class="open-answer-input" id="${q.id}-input" placeholder="Write your answer in a short sentence..."></textarea>
+        <button class="open-check-btn" id="${q.id}-check" onclick="checkStoryOpen('${q.id}')">Check Answer</button>
+        <div class="complete-feedback" id="${q.id}-fb"></div>
+      </div>
+    `;
+  }).join('');
+
+  area.innerHTML = `
+    <div class="audio-player-box">
+      <div class="audio-btn-group">
+        <button class="audio-btn play-btn" onclick="playAudio('${STORY_DATA.audio}')">🔊</button>
+        <button class="audio-btn pause-btn" onclick="pauseAudio()">⏸</button>
+      </div>
+      <div class="audio-info">
+        <h4>${STORY_DATA.title}</h4>
+        <p>${STORY_DATA.sub}</p>
+      </div>
+    </div>
+    ${questionsHTML}
+  `;
+}
+
+function checkStoryOpen(qid){
+  const state = storyState[qid];
+  if(state.solved) return;
+  if(state.attempts >= state.maxAttempts) return;
+
+  const q = STORY_DATA.questions.find(x => x.id === qid);
+  const input = document.getElementById(qid+'-input');
+  const fb = document.getElementById(qid+'-fb');
+  const tag = document.getElementById(qid+'-tag');
+  const val = input.value.trim().toLowerCase();
+
+  if(val.length < 5){
+    fb.textContent = '⚠️ Please write a short answer (at least 5 characters).';
+    fb.className = 'complete-feedback no';
+    return;
+  }
+
+  let hits = 0;
+  q.keywords.forEach(kw => { if(val.includes(kw.toLowerCase())) hits++; });
+  const ok = hits >= q.minKeywords;
+
+  if(ok){
+    state.solved = true;
+    input.disabled = true;
+    input.classList.add('correct');
+    addCorrect('s6');
+    fb.textContent = `✔ Correct! Sample answer: "${q.sample}"`;
+    fb.className = 'complete-feedback ok';
+    playDing();
+    document.getElementById(qid+'-check').disabled = true;
+    tag.textContent = '✔ Correct!';
+    tag.style.color = 'var(--green)';
+    tag.style.background = '#e8f9ee';
+  } else {
+    state.attempts++;
+    addWrong('s6');
+    input.classList.add('wrong');
+    const rem = state.maxAttempts - state.attempts;
+    fb.textContent = `❌ Missing key word (${hits}/${q.minKeywords}). ${rem} attempts left.`;
+    fb.className = 'complete-feedback no';
+    playBuzz();
+    tag.textContent = state.attempts + '/3 attempts';
+    tag.style.color = 'var(--red)';
+    tag.style.background = '#fdecec';
+    setTimeout(()=>{ input.classList.remove('wrong'); }, 800);
+
+    if(state.attempts >= state.maxAttempts){
+      input.disabled = true;
+      document.getElementById(qid+'-check').disabled = true;
+      tag.textContent = '❌ Max attempts (3/3)';
+      tag.className = 'attempt-tag maxed';
+      fb.textContent = `❌ Max attempts reached. Sample: "${q.sample}"`;
+    }
+  }
+}
+
+/* ============================================================
+   SECTION 7 — COCKPIT DIALOGUES (A1 Roleplay)
+   ============================================================ */
+const ROLEPLAY_DATA = [
+  { id:'rp1', audio:'dialogue1', options:[
+    {t:'Flight 1 is taxiing to runway 2.', c:true},
+    {t:'Flight 1 is flying to Madrid.', c:false},
+    {t:'Flight 1 is landing on runway 2.', c:false}
+  ]},
+  { id:'rp2', audio:'dialogue1', options:[
+    {t:'ATC says Flight 1 is clear for takeoff.', c:true},
+    {t:'ATC says Flight 1 is not clear.', c:false},
+    {t:'ATC says Flight 1 is waiting.', c:false}
+  ]},
+  { id:'rp3', audio:'dialogue2', options:[
+    {t:'The mechanic is checking the engine.', c:true},
+    {t:'The captain is checking the engine.', c:false},
+    {t:'The ATC is checking the engine.', c:false}
+  ]},
+  { id:'rp4', audio:'dialogue2', options:[
+    {t:'The mechanic is not finished.', c:true},
+    {t:'The mechanic is finished.', c:false},
+    {t:'The mechanic is flying.', c:false}
+  ]}
+];
+
+const roleplayState = {};
+
+function buildRoleplay(){
+  const area = document.getElementById('roleplayArea');
+  area.innerHTML = ROLEPLAY_DATA.map((item, i) => {
+    roleplayState[item.id] = { attempts:0, solved:false, maxAttempts:3 };
+    const shuffled = shuffle([...item.options]);
+    let title = i < 2 ? "Dialogue 1 (Pilot & ATC - Taxi & Takeoff)" : "Dialogue 2 (Captain & First Officer - Engine Check)";
+    return `
+      <div class="question-block" id="${item.id}">
+        <div class="q-text">${i+1}. [${title}] Listen and select the correct operational conclusion: <span class="attempt-tag" id="${item.id}-tag">0/3 attempts</span></div>
+        <div class="audio-btn-group" style="margin-bottom:12px;">
+          <button class="audio-btn play-btn small" onclick="playAudio('${item.audio}')">🔊 Dialogue Audio</button>
+          <button class="audio-btn pause-btn small" onclick="pauseAudio()">⏸</button>
+        </div>
+        <div class="opt-grid">
+          ${shuffled.map(o => `<button class="opt-btn" onclick="checkRoleplay('${item.id}', this, ${o.c})">${o.t}</button>`).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function checkRoleplay(qid, btn, isCorrect){
+  const state = roleplayState[qid];
+  if(state.solved) return;
+  if(state.attempts >= state.maxAttempts) return;
+
+  const block = document.getElementById(qid);
+  const tag = document.getElementById(qid+'-tag');
+
+  if(isCorrect){
+    btn.classList.add('correct');
+    block.querySelectorAll('.opt-btn').forEach(b => { b.style.pointerEvents='none'; b.disabled=true; });
+    state.solved = true;
+    addCorrect('s7');
+    playDing();
+    tag.textContent = '✔ Correct! (' + (state.attempts+1) + '/3)';
+    tag.style.color = 'var(--green)';
+    tag.style.background = '#e8f9ee';
+  } else {
+    btn.classList.add('wrong');
+    state.attempts++;
+    addWrong('s7');
+    playBuzz();
+    const rem = state.maxAttempts - state.attempts;
+    tag.textContent = state.attempts + '/3 attempts — ' + rem + ' left';
+    tag.style.color = 'var(--red)';
+    tag.style.background = '#fdecec';
+    setTimeout(()=>{ btn.classList.remove('wrong'); }, 600);
+
+    if(state.attempts >= state.maxAttempts){
+      block.querySelectorAll('.opt-btn').forEach(b => { b.style.pointerEvents='none'; b.disabled=true; });
+      tag.textContent = '❌ Max attempts (3/3)';
+      tag.className = 'attempt-tag maxed';
+    }
+  }
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+const phaseBtns = document.querySelectorAll('.phase-btn');
+const phases = document.querySelectorAll('.phase');
+
+function goToPhase(n){
+  phases.forEach(p => p.classList.remove('active'));
+  phaseBtns.forEach(b => b.classList.remove('active'));
+  document.getElementById('phase'+n).classList.add('active');
+  document.querySelector(`.phase-btn[data-phase="${n}"]`).classList.add('active');
+  document.getElementById('topProgress').style.width = (n/8*100)+'%';
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(n == 8) renderFinalReview();
+}
+phaseBtns.forEach(btn=>{
+  btn.addEventListener('click', ()=> goToPhase(parseInt(btn.dataset.phase)));
+});
+
+/* ============================================================
+   FINAL REVIEW
+   ============================================================ */
+function renderFinalReview(){
+  const totalAttempts = STATS.totalCorrect + STATS.totalWrong;
+  const pct = totalAttempts > 0 ? Math.round((STATS.totalCorrect/totalAttempts)*100) : 0;
+  const passed = pct >= 80;
+
+  let medal = '🥉', label = 'Keep practicing A1 Aviation English!';
+  if(pct >= 90){ medal = '🥇'; label = 'Outstanding! A1 Flight Audio Lab Mastery!'; }
+  else if(pct >= 80){ medal = '🥈'; label = 'Great job! A1 Technical English Achieved!'; }
+  else { medal = '🥉'; label = 'Below 80%. You must repeat the Audio Lab.'; }
+
+  const rows = [
+    {label:'1. Basic Vocab (Complete)', val:STATS.sections.s1.correct, max:STATS.sections.s1.max},
+    {label:'2. Medium Listening', val:STATS.sections.s2.correct, max:STATS.sections.s2.max},
+    {label:'3. Long Briefing', val:STATS.sections.s3.correct, max:STATS.sections.s3.max},
+    {label:'4. A1 Listening Drill', val:STATS.sections.s4.correct, max:STATS.sections.s4.max},
+    {label:'5. Grammar Focus', val:STATS.sections.s5.correct, max:STATS.sections.s5.max},
+    {label:'6. Simple Passages', val:STATS.sections.s6.correct, max:STATS.sections.s6.max},
+    {label:'7. Cockpit Dialogues', val:STATS.sections.s7.correct, max:STATS.sections.s7.max},
+  ];
+
+  let resultHTML = '';
+  if(passed){
+    resultHTML = `<div class="result-box pass">✅ <strong>PASSED!</strong> You achieved ${pct}% — above the 80% requirement. Excellent work!</div>`;
+  } else {
+    resultHTML = `<div class="result-box fail">❌ <strong>NOT PASSED</strong> — You achieved ${pct}%. Minimum required is 80%. Repeat the Lab to reinforce.</div>`;
+  }
+
+  document.getElementById('finalArea').innerHTML = `
+    <div class="final-card">
+      <div class="medal">${medal}</div>
+      <h3>A1 Audio Lab — Complete!</h3>
+      <div class="medal-label">${label}</div>
+      <div class="final-score-big">${pct}%</div>
+      <div class="final-score-sub">✅ ${STATS.totalCorrect} correct · ❌ ${STATS.totalWrong} errors · Total attempts: ${totalAttempts}</div>
+      ${resultHTML}
+      <div class="final-breakdown">
+        ${rows.map(r => `
+          <div class="fb-row">
+            <div class="fb-label">${r.label}</div>
+            <div class="fb-bar-outer"><div class="fb-bar-inner" style="width:${r.max > 0 ? (r.val/r.max*100) : 0}%;"></div></div>
+            <div class="fb-val">${r.val}/${r.max}</div>
+          </div>
+        `).join('')}
+      </div>
+      <button class="restart-btn" onclick="location.reload()">✈️ ${passed ? 'Repeat Audio Lab' : 'Repeat Audio Lab (Required)'}</button>
+    </div>
+  `;
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+buildComplete();
+buildListening('listenMediumArea', LISTEN_MEDIUM, 's2');
+buildListening('listenLongArea', LISTEN_LONG, 's3');
+buildDrill();
+buildIndefinite();
+buildStory();
+buildRoleplay();
+goToPhase(1);
+
+setTimeout(()=>{
+  if('speechSynthesis' in window) window.speechSynthesis.getVoices();
+}, 500);
+</script>
+</body>
+</html>
